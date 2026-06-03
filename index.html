@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+
+<link rel="manifest" href="manifest.json">
+
+<title>Calendrier</title>
+
+<style>
+  
+body {
+  font-family: Arial;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50vh;
+  font-size: 40px;
+}
+
+/* 🌙 DARK MODE */
+.dark { background:#121212; }
+.dark .calendar { background:#1e1e1e; color:#fff; }
+.dark .menu { background:#2a2a2a; color:#fff; border-color:#444; }
+.dark input, .dark textarea {
+  background:#333; color:#fff; border:1px solid #555;
+}
+.dark button{color: white;}
+.dark .today{box-shadow:3px 2px 15px whitesmoke;}
+.dark .clear-btn{color: #333; font-size: 5px;}
+.dark .date{border: 1px solid rgba(255,255,255,0.1);}
+.dark .disabled{border: none;}
+.dark #noteModal .modal-content{
+  background: #333; color: white;
+  border: 1px solid lightgray;}
+
+
+
+.calendar {
+  background: whitesmoke;
+  padding: 20px;
+  border-radius: 10px;
+  width:90% ;height: 52vh;margin-top: 10vh;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+input{
+  outline: none;
+}
+
+button {
+  background: transparent;color: black;
+  color: #333;
+  padding:5px 10px;
+  border-radius:5px;
+  cursor:pointer;
+  width:100px;height:100px;font-size: 25px;
+}
+.today {
+  box-shadow:3px 2px 15px #222;
+  font-weight: bold;
+}
+.days, .dates {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  text-align:center;
+}
+
+.days div { font-weight:bold; padding:10px; }
+
+.days div:last-child , .friday {
+  color: gray;opacity: 0.5;
+}
+
+ 
+.date {
+  padding:10px;
+  margin:2px;
+  border-radius:10%;
+  cursor:pointer;
+  position:relative;
+  display: flex;justify-content :center;align-items: center;
+  height: 100px;
+  border: 1px solid rgba(0,0,0,0.2);
+  font-size: 30px;
+}
+
+
+.date.cross::after {
+  content: "✕";
+  position: absolute;color: red;
+  font-size: 60px;margin-top: 20px;
+  
+  top: -2px;
+}
+.date.success {
+  position: relative;
+  font-weight: bold;
+}
+
+/* الحلقة حول الرقم */
+.date.success b {
+  position: relative;
+  display: inline-block;
+  padding: 10px;
+}
+
+.date.success b::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70px;
+  height: 70px;
+  border: 4px solid #28a745;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+
+.date:hover { background:#007BFF; color:white; }
+
+.disabled { background: transparent;  cursor:not-allowed ; border: none;
+  height: 100px;}
+
+.icon { display:block; font-size:25px; 
+  background: transparent;position: absolute;top: 10px;left: 10px;
+}
+
+#iconEditor div {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:8px 0;color: white;
+  
+  
+  
+}
+
+#iconEditor input {
+  width:60%;
+  padding:5px;font-size: 25px;
+}
+#iconModal{
+  background: transparent;z-index: 100000;
+  height: 50vh; width: 100% ;
+  margin-top: 20vh;
+}
+
+/* MENU */
+.menu {
+  position:fixed;
+  background: #eee;color: #333;
+  border:3px solid darkgray;
+  border-radius:5px;
+  padding:5px;
+  display:none;
+  z-index:10;
+  width: 450px ;top: 55vh;right: 25%;
+  
+}
+
+.menu span {
+  cursor:pointer;
+  padding:5px;
+  margin: 20px;
+  font-size:50px; 
+}
+
+.menu span:hover { background:#eee; }
+
+/* INDICATEURS */
+.note-indicator {
+  position:absolute;
+  bottom:3px;
+  left:5px;
+  font-size:20px;
+}
+
+
+.strawberry-dot  {
+  position:absolute;
+  top: 18px;
+  right: 40px;
+  width:15px;
+  height:15px;
+  background:red;
+  border-radius:50%;
+}
+
+
+#total {
+  text-align:center;
+  font-weight:bold;
+  margin-top:250px;
+  font-size: 50px;
+}
+
+/* MODAL */
+.modal {
+  position:absolute;
+  height : 50vh;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+
+
+.modal-content {
+  background: rgba(0,0,0,0.9);
+  padding:15px;
+  border-radius:10px;
+  width: 80%;height: 40vh;
+}
+
+textarea { width:80%; height: 100px;font-size: 30px;text-align: center;padding: 60px ;
+  line-height: 50px;
+}
+
+#noteModal{
+  background: rgba(0,0,0,0.5);
+  height: 70vh;position: fixed;z-index: 1000;
+}
+#noteModal .modal-content{
+  background: #eee; color: black;
+  border: 1px solid dimgray;
+  padding: 30px;
+  height: 500px;
+}
+
+#noteModal .button{
+  
+  float: right;
+  background: transparent;
+}
+#noteModal .button button{
+  background: transparent;
+  margin: 10px;font-size: 40px;
+}
+
+
+#backup-container {
+    display: inline;
+  
+    
+    
+}
+
+.backup-btn , #prm , #prmcls , #opn , #cls , .darkk{
+    background: transparent;border: none;
+    padding: 5px 5px;
+    border-radius:10%;
+    margin:0 10px;
+    font-size: 40px;
+    cursor: pointer;
+    /*transition: 0.3s;*/
+}
+#prm , #prmcls{
+  margin-left: 90%;
+}
+.backup-btn:hover {
+    background: #45a049;
+}
+
+.import-btn {
+    background: transparent;
+}
+
+.import-btn:hover {
+    background: #1976D2;
+}
+
+.file-input {
+    display: none;
+}
+
+
+
+
+.clear-btn {
+  display: block;
+    background: transparent;
+    color: rgba(0,0,0,0.1);
+    border: 1px solid rgba(0,0,0,0.3);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.clear-btn:hover {
+    background: #d32f2f;
+}
+
+#endDate ,#startDate , #amount{
+  font-size: 30px;
+}
+
+#argent{
+  margin-top: 100px;
+  
+}
+#opn{position: absolute; top:52vh;right: 30px;
+
+} 
+
+#cls{position: absolute; top:52vh;right: 30px;display:none;}
+
+#installBtn{
+  display:none; position:fixed; top:15px; left:25px; z-index:9999;border: 1px solid darkred;padding: 40px;width: 200px;text-align: center;background: dimgrey; border-radius: 25px;color: white;
+}
+.Auto,.Custom,.Total{
+  color: rgb(109, 109, 109);
+  border-bottom: 1px solid navajowhite;
+  padding: 20px;margin: 40px;text-align: center;
+}
+.Auto,.Custom{
+  display: none;
+}
+#redTotal{
+  margin-top: 50px; display: none;
+}
+.plus{
+  color: gray;
+ padding: 5px 5px 5px 5px;margin-left: 90%;
+
+}
+.closeT{
+  display: none;
+}
+.DotRed{
+text-align: center;margin: 20px 0;
+}
+#redAmount{
+font-size: 32px;
+}
+</style>
+</head>
+
+<body>
+  
+  <button id="installBtn">
+📲 Install
+</button>
+  
+  
+<div class="calendar">
+
+
+  
+    <button  id="prm" onclick="openIconManager()  , prm.style.display='none', prmcls.style.display='inline' "> ⚙</button>
+  
+   <button id="prmcls" onclick="iconModal.style.display='none' , prm.style.display='inline' , prmcls.style.display='none'" style="display: none">⚙</button>
+  
+          
+          
+          
+   
+  
+  <div id="iconModal" class="modal modall" >
+    <div class="modal-content">
+      
+         
+         
+         
+         <div style="text-align:right;">
+  <button class="darkk" onclick="toggleDark()">🌙</button>
+  <span> </span>
+
+  
+  
+  
+   <div id="backup-container">
+     <button class="backup-btn" onclick="exportLocalStorage()">📤 </button>
+  
+     <button class="backup-btn import-btn" onclick="document.getElementById('fileInput').click()">
+       📥 
+     </button>
+  
+     <input type="file" id="fileInput" class="file-input" onchange="importLocalStorage(event)">
+   </div>
+  
+  
+  
+  
+  
+
+  
+  
+
+          
+          
+      <hr style="height: 2px; background: white">
+      
+      
+      
+      
+      
+      <h3 style="color: gray; text-align: center;"> indicateurs </h3>
+      <div id="iconEditor"></div>
+      <button style="margin-top:40px; margin-right: 150px;" onclick="saveIcons()">💾 </button>
+      
+      <br>
+      <div style="height: 30px"></div>
+      
+        
+        
+        
+        <div id="stats" style="
+  text-align:center;
+  margin-top:20px;
+  font-size:40px;
+  line-height:65px;
+"></div>
+        
+        
+        
+        
+        
+        <div style="background: darkgray; padding: 40px;">
+          
+            <div style="text-align:center;">
+              <label>Montant auto:</label><br>
+              <input type="number" id="amount" placeholder="DA">
+            </div>
+            
+            
+          
+            
+          <div class="DotRed">
+            <label>D red :</label><br>
+            <input type="number" id="redAmount" placeholder="DA">
+          </div>
+            
+            
+            
+          
+            <div style="text-align:center; margin-top:10px;">
+              <label>Du :</label>
+              <input type="date" id="startDate"><br><br>
+          
+              <label>Au :</label>
+              <input type="date" id="endDate">
+            </div>
+        </div>
+        
+        
+        
+        
+        
+        
+  <button class="clear-btn" onclick="clearLocalStorage()">
+    🗑️ Clear Storage
+</button>
+      
+      
+     
+    </div>
+  
+  </div>
+</div>
+
+<div class="header">
+  <button onclick="changeMonth(-1)">◀</button>
+  <h3 id="monthYear"></h3>
+  <button onclick="changeMonth(1)">▶</button>
+</div>
+
+<div class="days">
+  <div>Sa</div><div>Di</div><div>Lu</div>
+  <div>Ma</div><div>Me</div><div>Je</div><div>Ve</div>
+</div>
+
+<div class="dates" id="dates"></div>
+
+
+
+
+
+
+
+
+   <button id="opn" onclick="argent.style.display='block' , opn.style.display='none' , cls.style.display='inline'">☰</button>
+
+  <button id="cls" onclick="argent.style.display='none', cls.style.display='none' , opn.style.display='inline'" >☰</button>
+      
+          
+
+          
+          
+
+
+
+<div id="argent" style="display: none">
+  
+  
+    <p id="total"> 00 DA</p>
+
+    <b class="plus openT" style="font-size: 50px;" onclick="openTotall()">...</b>
+    <b class="plus closeT" style="font-size: 50px;" onclick="closeTotall()">...</b>
+
+
+    <p id="redTotal">00 DA</p>
+  
+</div>
+
+
+</div>
+
+<!-- NOTE -->
+<div id="noteModal" class="modal">
+  <div class="modal-content">
+    <h3 style="padding: 0; font-size: 30px; text-align: center;"> Note :</h3><br>
+    <textarea id="noteText"></textarea>
+    <div class="button">
+         <button onclick="saveNote()">💾</button>
+    <button onclick="closeNote()">X</button>
+
+    </div>
+   </div>
+  
+</div>
+
+
+
+
+
+<footer style="font-size: 16px; color: darkgray; position: fixed; bottom: 5px;right: 30px;">
+  <p>calendrier KML | By B.N @treize mai 2026__18po.V3</p>
+</footer>
+
+
+
+
+
+<script>
+
+const getIconMap = () => JSON.parse(localStorage.getItem("iconMap")) || {
+  "️◯":"Succès",
+  "✕":"Échec",
+  "●":"Important",
+  "️🕔":"Interdit",
+  "️⭐️":"Vide",
+  "$":"Argent",
+  "📝":"Note"
+};
+
+const saveIconMap = (m) =>
+  localStorage.setItem("iconMap", JSON.stringify(m));
+function iconName(icon){
+  const map = getIconMap();
+  return map[icon] || icon;
+}
+
+
+
+let currentDate = new Date();
+let noteKey = null;
+
+/* DATA */
+const getData = () => JSON.parse(localStorage.getItem("calendarData")) || {};
+const saveData = d => localStorage.setItem("calendarData", JSON.stringify(d));
+
+const getAmount = () => Number(localStorage.getItem("amountPerCheck")) || 0;
+const saveAmount = v => localStorage.setItem("amountPerCheck", v);
+
+
+const getRedAmount = () =>
+  Number(localStorage.getItem("redDefaultAmount")) || 0;
+
+const saveRedAmount = v =>
+  localStorage.setItem("redDefaultAmount", v);
+
+
+const saveInterval = (s,e)=>{
+  localStorage.setItem("intervalStart", s);
+  localStorage.setItem("intervalEnd", e);
+};
+
+function formatKey(y,m,d){
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+/* CLOSE MENU */
+function closeMenu(){
+  document.querySelectorAll(".menu").forEach(m=>m.remove());
+}
+
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".date")) closeMenu();
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") closeMenu();
+});
+
+/* TOTAL */
+
+
+function updateTotal(){
+  const data = getData();
+  const amount = getAmount();
+let autoRedTotal = 0;
+let customRedTotal = 0;
+  const startVal = startDate.value;
+  const endVal = endDate.value;
+
+  if(!startVal || !endVal){
+    total.textContent="Total : 0";
+    return;
+  }
+
+  const start = new Date(startVal);
+  const end = new Date(endVal);
+
+  let totalVal = 0;
+let redTotalVal = 0;
+
+  for(const key in data){
+
+    if(data[key] !== "◯") continue;
+    if(
+  key.startsWith("custom_") ||
+  key.startsWith("note_") ||
+  key.startsWith("strawberry_") ||
+  key.startsWith("clock_") ||
+  key.startsWith("star_")
+) continue;
+
+    const [y,m,d] = key.split("-").map(Number);
+    const date = new Date(y,m-1,d);
+
+    if(date >= start && date <= end){
+      totalVal += data["custom_"+key] ?? amount;
+    }
+  }
+
+
+for (const key in data) {
+  if (!key.startsWith("strawberryAmount_")) continue;
+
+  const baseKey = key.replace("strawberryAmount_", "");
+
+  const [y, m, d] = baseKey.split("-").map(Number);
+  if (!y || !m || !d) continue;
+
+  const date = new Date(y, m - 1, d);
+
+  if (date < start || date > end) continue;
+
+  const value = Number(data[key]) || 0;
+
+  const isAuto = data["strawberryAuto_" + baseKey] === true;
+
+  if (isAuto) {
+    autoRedTotal += value;
+  } else {
+    customRedTotal += value;
+  }
+}
+
+
+
+  total.textContent = "M total : " + totalVal + " DA";
+  
+
+  
+  redTotal.innerHTML =`
+  <div class="Auto">  Auto :   ${autoRedTotal}  DA</div>
+  
+   <div class="Custom"> Mnul :  ${customRedTotal}  DA</div>
+   
+    <div class="Total" onclick="openTotal()" > Total : ${autoRedTotal + customRedTotal} DA</div>
+    
+`
+
+}
+
+
+function openTotal() {
+
+  const Auto = document.querySelector('.Auto');
+  const Custom = document.querySelector('.Custom');
+
+  if (Auto) Auto.style.display = 'block';
+  if (Custom) Custom.style.display = 'block';
+
+}
+
+const openT = document.querySelector('.openT');
+const closeT = document.querySelector('.closeT');
+
+function openTotall(){
+  redTotal.style.display='block';
+  openT.style.display="none";
+  closeT.style.display="block";
+
+}
+function closeTotall(){
+  redTotal.style.display='none';
+  closeT.style.display="none";
+  openT.style.display="block";
+
+}
+
+/* CALENDAR */
+function renderCalendar(){
+  dates.innerHTML="";
+
+  const y=currentDate.getFullYear();
+  const m=currentDate.getMonth();
+
+  const first=new Date(y,m,1).getDay();
+  const last=new Date(y,m+1,0).getDate();
+
+  const today=new Date(); today.setHours(0,0,0,0);
+  const data=getData();
+
+  const months=["Janvier","Février","Mars","Avril","Mai","Juin",
+  "Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+
+  monthYear.textContent=months[m]+" "+y;
+
+  // samedi = premier jour de la semaine
+  let offset = (first === 6) ? 0 : first + 1;
+  
+  for (let i = 0; i < offset; i++) {
+    dates.innerHTML += "<div></div>";
+  }
+
+  for(let d=1;d<=last;d++){
+    
+    const key=formatKey(y,m,d);
+    const div = document.createElement("div");
+    div.className = "date";
+    
+    const dateObj = new Date(y, m, d);
+    if (dateObj.getTime() === today.getTime()) {
+  div.classList.add("today");
+}
+const isFriday = dateObj.getDay() === 5; // الجمعة = 5
+    
+    if (isFriday) {
+      div.classList.add("friday");
+    }
+    const state = data[key];
+    
+    
+    
+    
+    if (state === "◯") {
+      div.classList.add("success");
+    }
+    if (state === "✕") {
+      div.classList.add("cross");
+    }
+
+    const hasNote=data["note_"+key];
+    const hasStraw=data["strawberry_"+key];
+    const hasClock = data["clock_" + key];
+    const hasStar = data["star_" + key];
+
+    div.innerHTML=`
+      <b>${d}</b>
+      ${(data[key] && data[key] !== "◯" && data[key] !== "✕")
+      ? `<span class="icon" title="${iconName(data[key])}">
+        ${data[key]}
+      </span>`
+      : ""}
+
+      ${hasNote?'<span class="note-indicator">📝</span>':''}
+   
+   
+  ${hasStraw ? '<span class="strawberry-dot"></span>' : ''}
+  
+  ${data["strawberryAmount_" + key] &&
+  !data["strawberryAuto_" + key] ? `
+  <span style="
+    position:absolute;z-index:10000;
+    top:17px;
+    right:42px;
+    font-size:16px;
+    color:white;
+  ">$</span>
+  ` : ''}
+   
+   
+    
+    ${hasClock ? `
+    <span style="
+        position:absolute;
+        bottom:5px;
+        right:2px;
+        font-size:25px;
+      ">🕔</span>
+    ` : ''}
+    
+    ${hasStar ? `
+    <span style="
+        position:absolute;
+        top:5px;
+        right:2px;
+        font-size:25px;
+      ">⭐️</span>
+    ` : ''}
+    
+    ${data["custom_" + key] ? `
+  <span style="
+    position:absolute;
+  top:5px;
+    left:5px;
+    font-size:30px;
+    color:gold;
+  ">$</span>
+` : ''}
+    `;
+
+    
+
+    if(dateObj<=today){
+      div.onclick=()=>openMenu(div,key);
+      div.ondblclick=()=>openNote(key);
+    } else div.classList.add("disabled");
+
+    dates.appendChild(div);
+  }
+
+  updateTotal();
+  
+}
+
+/* MENU */
+function openMenu(target, key) {
+  closeMenu();
+
+  const menu = document.createElement("div");
+  menu.className = "menu";
+
+  const data = getData();
+
+  const baseIcons = ["◯", "✕", "●"];
+  const moreIcons = ["️️🕔", "️⭐️", "🗑", "$", "📝"];
+
+  let showMore = false;
+
+  function render() {
+    menu.innerHTML = "";
+
+    const list = showMore ?
+      [...baseIcons, ...moreIcons] :
+      baseIcons;
+
+    list.forEach(icon => {
+      const span = document.createElement("span");
+      span.textContent = icon;
+
+      span.onclick = () => {
+      
+      if (icon === "🗑") {
+  delete data[key];
+  delete data["custom_" + key];
+  delete data["note_" + key];
+  
+  
+  delete data["strawberry_" + key];
+  delete data["strawberryAmount_" + key];
+  delete data["strawberryAuto_" + key];
+  
+  
+  
+  delete data["clock_" + key];
+  delete data["star_" + key];
+}
+
+        
+        else if (icon === "●") {
+
+  data["strawberry_" + key] = true;
+
+  const oldValue = data["strawberryAmount_" + key] ?? "";
+
+  const v = prompt("Montant du point rouge ?", oldValue);
+
+  if (v === null) return;
+
+  if (v.trim() === "") {
+    data["strawberryAmount_" + key] = getRedAmount();
+    data["strawberryAuto_" + key] = true;
+  }
+  
+  else if (!isNaN(v)) {
+
+    data["strawberryAmount_" + key] = Number(v);
+    delete data["strawberryAuto_" + key];
+
+  }
+  
+  
+  
+}
+        
+        else if (icon === "️️🕔") {
+          data["clock_" + key] ?
+            delete data["clock_" + key] :
+            data["clock_" + key] = true;
+        }
+        
+        else if (icon === "️⭐️") {
+          data["star_" + key] ?
+            delete data["star_" + key] :
+            data["star_" + key] = true;
+        }
+
+        else if (icon === "$") {
+          const oldValue = data["custom_" + key] ?? "";
+          const v = prompt("Montant ?", oldValue);
+        
+          if (v === null) return;
+        
+          if (v.trim() === "") {
+            delete data["custom_" + key];
+          } else {
+            data["custom_" + key] = Number(v);
+          }
+        }
+
+        else if (icon === "📝") {
+          openNote(key);
+          return;
+        }
+
+        else {
+          data[key] = icon;
+        }
+
+        saveData(data);
+        closeMenu();
+        renderCalendar();
+      };
+
+      menu.appendChild(span);
+    });
+
+    // زر عرض المزيد
+    const more = document.createElement("span");
+    more.textContent = showMore ? "" : "...";
+    more.style.fontWeight = "bold";
+
+    more.onclick = (e) => {
+      e.stopPropagation();
+      showMore = !showMore;
+      render();
+    };
+
+    menu.appendChild(more);
+  }
+
+  render();
+
+  menu.onclick = e => e.stopPropagation();
+  target.appendChild(menu);
+  menu.style.display = "flex";
+  menu.style.flexWrap = "wrap";
+  
+  menu.style.justifyContent = "center";
+}
+
+/* NOTE */
+function openNote(key){
+  noteKey=key;
+  noteText.value=getData()["note_"+key]||"";
+  noteModal.style.display="flex";
+  closeMenu();
+  
+}
+
+function closeNote(){ noteModal.style.display="none"; }
+
+function saveNote(){
+  const data=getData();
+  const v=noteText.value;
+
+  v.trim()?data["note_"+noteKey]=v:delete data["note_"+noteKey];
+  
+  saveData(data);
+  closeNote();
+  renderCalendar();
+}
+
+/* MONTH */
+function changeMonth(s){
+  currentDate.setMonth(currentDate.getMonth()+s);
+  renderCalendar();
+}
+
+/* DARK */
+function toggleDark(){
+  document.body.classList.toggle("dark");
+  localStorage.setItem("darkMode",document.body.classList.contains("dark"));
+}
+
+if(localStorage.getItem("darkMode")==="true")
+  document.body.classList.add("dark");
+
+/* INIT */
+amount.value=getAmount();
+redAmount.value = getRedAmount();
+
+amount.oninput=e=>{
+  saveAmount(e.target.value);
+  updateTotal();
+};
+
+redAmount.oninput = e => {
+  saveRedAmount(e.target.value);
+};
+
+
+startDate.onchange=endDate.onchange=()=>{
+  saveInterval(startDate.value,endDate.value);
+  updateTotal();
+};
+
+startDate.value=localStorage.getItem("intervalStart")||"";
+endDate.value=localStorage.getItem("intervalEnd")||"";
+
+
+
+function openIconManager() {
+
+  const map = getIconMap();
+  const data = getData();
+  const box = document.getElementById("iconEditor");
+
+  box.innerHTML = "";
+
+
+
+let defaultCount = 0;
+let customCount = 0;
+let totalCount = 0;
+
+for (const key in data) {
+
+  if (key.startsWith("strawberry_") && !key.startsWith("strawberryAmount_")) {
+    if (!isInSelectedRange(key)) continue;
+    defaultCount++;
+  }
+
+  if (key.startsWith("strawberryAmount_")) {
+    if (!isInSelectedRange(key)) continue;
+    customCount++;
+  }
+}
+
+totalCount = defaultCount + customCount;
+
+
+  const stats = {
+    "◯": Object.entries(data)
+      .filter(([k, v]) =>
+        v === "◯" &&
+        !k.startsWith("note_") &&
+        !k.startsWith("custom_") &&
+        !k.startsWith("strawberry_") &&
+        !k.startsWith("clock_") &&
+        !k.startsWith("star_") &&
+        isInSelectedRange(k)
+      ).length,
+  
+    "✕": Object.entries(data)
+      .filter(([k, v]) =>
+        v === "✕" &&
+        !k.startsWith("note_") &&
+        !k.startsWith("custom_") &&
+        !k.startsWith("strawberry_") &&
+        !k.startsWith("clock_") &&
+        !k.startsWith("star_") &&
+        isInSelectedRange(k)
+      ).length,
+  
+
+      
+      
+"●": Object.keys(data)
+  .filter(k =>
+    k.startsWith("strawberry_") &&
+    isInSelectedRange(k)
+  ).length,
+
+  "●_auto": Object.keys(data)
+  .filter(k =>
+    k.startsWith("strawberry_") &&
+    isInSelectedRange(k) &&
+    data["strawberryAuto_" + k.replace("strawberry_", "")] === true
+  ).length,
+
+  "●_custom": Object.keys(data)
+  .filter(k =>
+    k.startsWith("strawberry_") &&
+    isInSelectedRange(k) &&
+    !data["strawberryAuto_" + k.replace("strawberry_", "")]
+  ).length,
+  
+  
+    "🕔": Object.keys(data)
+      .filter(k => k.startsWith("clock_") && isInSelectedRange(k))
+      .length,
+  
+    "⭐️": Object.keys(data)
+      .filter(k => k.startsWith("star_") && isInSelectedRange(k))
+      .length,
+  
+    "$": Object.keys(data)
+      .filter(k => k.startsWith("custom_") && isInSelectedRange(k))
+      .length,
+  
+    "📝": Object.keys(data)
+      .filter(k =>
+        k.startsWith("note_") &&
+        data[k] &&
+        data[k].trim() !== "" &&
+        isInSelectedRange(k)
+      ).length
+  };
+
+  const baseIcons = ["◯", "✕", "●", "🕔", "⭐️", "$", "📝"];
+
+  baseIcons.forEach(icon => {
+
+    const count = stats[icon] || 0;
+
+    const row = document.createElement("div");
+
+    row.innerHTML = `
+      <span style="font-size:30px;width:40px;text-align:center;">
+        ${icon}
+      </span>
+      
+      
+         <span style="
+              min-width:50px;
+              text-align:center;
+              font-size:50px;
+              color:rgb(242, 167, 91);
+            ">
+           ${count}
+         </span>
+      
+
+      <input data-icon="${icon}" value="${map[icon] || ""}" />
+
+   
+    `;
+
+    box.appendChild(row);
+  });
+
+  iconModal.style.display = "flex";
+}
+
+
+
+function isInSelectedRange(key) {
+
+  const startVal = startDate.value;
+  const endVal = endDate.value;
+
+  // لا يوجد مجال محدد => احسب الكل
+  if (!startVal || !endVal) return true;
+
+  // تجاهل المفاتيح الخاصة
+  let dateKey = key
+    .replace("note_", "")
+    .replace("custom_", "")
+    .replace("strawberry_", "")
+    .replace("clock_", "")
+    .replace("star_", "");
+
+  const [y, m, d] = dateKey.split("-").map(Number);
+
+  if (!y || !m || !d) return false;
+
+  const date = new Date(y, m - 1, d);
+
+  return (
+    date >= new Date(startVal) &&
+    date <= new Date(endVal)
+  );
+}
+
+
+function saveIcons(){
+  const inputs = document.querySelectorAll("#iconEditor input");
+  const map = {};
+
+  inputs.forEach(i=>{
+    map[i.dataset.icon] = i.value;
+  });
+
+  saveIconMap(map);
+  iconModal.style.display = "none";
+  renderCalendar();
+}
+
+
+
+
+/* =========================
+   INSTALL PWA
+========================= */
+
+window.addEventListener("beforeinstallprompt", (e) => {
+
+  e.preventDefault();
+
+  deferredPrompt = e;
+
+  installBtn.style.display = "block";
+});
+
+installBtn.addEventListener("click", async () => {
+
+  if (!deferredPrompt) return;
+
+  deferredPrompt.prompt();
+
+  await deferredPrompt.userChoice;
+
+  deferredPrompt = null;
+
+  installBtn.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+});
+
+
+
+
+
+
+
+
+
+function exportLocalStorage() {
+    const data = {};
+
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+    }
+
+    const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        { type: "application/json" }
+    );
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "localStorage-backup.json";
+    a.click();
+}
+function importLocalStorage(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const data = JSON.parse(e.target.result);
+
+        for (let key in data) {
+            localStorage.setItem(key, data[key]);
+        }
+
+        alert("تم الاسترجاع بنجاح");
+    };
+
+    reader.readAsText(file);
+}
+
+
+
+
+function clearLocalStorage() {
+if (confirm("Delete ALL data ?")) {
+
+  localStorage.clear();
+
+  renderCalendar();
+  updateTotal();
+}
+}
+
+
+
+
+
+/* =========================
+   SERVICE WORKER
+========================= */
+
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker.register("./sw.js")
+
+      .then(reg => {
+        console.log("SW OK:", reg.scope);
+      })
+
+      .catch(err => {
+        console.log("SW ERROR:", err);
+      });
+  });
+}
+
+
+
+/* =========================
+   INIT
+========================= */
+
+renderCalendar();
+updateTotal();
+
+
+
+
+</script>
+
+</body>
+</html>
